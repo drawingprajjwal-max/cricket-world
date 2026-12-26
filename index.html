@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cricket World</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#071b17;color:white;
+ font-family:Arial;text-align:center;
+}
+header{padding:15px;background:#102e26}
+h1{color:#ffe66d;margin:5px}
+#score{
+ display:flex;justify-content:space-around;
+ padding:15px;background:#163d30;
+ font-size:17px;font-weight:bold;
+}
+#ground{
+ margin:15px auto;width:94%;max-width:600px;
+ height:330px;border:4px solid #d5bd78;
+ border-radius:48%;background:#238747;
+ position:relative;overflow:hidden;
+}
+#pitch{
+ position:absolute;left:35%;top:10%;
+ width:30%;height:80%;background:#c5a36a;
+ border:2px solid #eee;
+}
+#stumps{
+ position:absolute;bottom:12%;left:45%;
+ font-size:28px;
+}
+#ball{
+ position:absolute;top:23%;left:47%;
+ font-size:28px;transition:top .25s;
+}
+#batsman{
+ position:absolute;bottom:8%;left:43%;
+ font-size:40px;
+}
+#message{font-size:19px;min-height:28px;color:#ffe66d}
+button{
+ border:0;border-radius:12px;padding:15px 23px;
+ margin:7px;font-size:17px;font-weight:bold;
+ background:#ffdb55;color:#15231b;
+}
+button:active{transform:scale(.95)}
+#hit{background:#ff8a38;color:white}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🏏 CRICKET WORLD</h1>
+<p>Welcome to your cricket stadium!</p>
+</header>
+
+<div id="score">
+ <span>RUNS: <b id="runs">0</b></span>
+ <span>WICKETS: <b id="wickets">0</b></span>
+ <span>BALLS: <b id="balls">0</b></span>
+</div>
+
+<div id="ground">
+ <div id="pitch"></div>
+ <div id="ball">🔴</div>
+ <div id="batsman">🏏</div>
+ <div id="stumps">🥅</div>
+</div>
+
+<div id="message">Press START to play!</div>
+
+<button onclick="startGame()">START GAME</button>
+<button id="hit" onclick="hitBall()">HIT THE BALL 🏏</button>
+<button onclick="restart()">RESTART</button>
+
+<script>
+let runs=0,wickets=0,balls=0;
+let active=false,waiting=false;
+let timer=null;
+
+function update(){
+ document.getElementById("runs").textContent=runs;
+ document.getElementById("wickets").textContent=wickets;
+ document.getElementById("balls").textContent=balls;
+}
+
+function startGame(){
+ if(wickets>=3 || balls>=18) restart();
+ active=true;
+ waiting=false;
+ document.getElementById("message").textContent=
+ "Get ready! Hit the ball!";
+ bowl();
+}
+
+function bowl(){
+ if(!active)return;
+ waiting=true;
+ let ball=document.getElementById("ball");
+ ball.style.top="23%";
+ setTimeout(()=>{
+  if(!active || !waiting)return;
+  ball.style.top="72%";
+  document.getElementById("message").textContent=
+  "NOW! HIT THE BALL!";
+ },450);
+ timer=setTimeout(()=>{
+  if(waiting){
+   waiting=false;
+   balls++;
+   document.getElementById("message").textContent=
+   "Missed! Try the next ball.";
+   update();
+   finishBall();
+  }
+ },1300);
+}
+
+function hitBall(){
+ if(!active || !waiting)return;
+ waiting=false;
+ clearTimeout(timer);
+ balls++;
+
+ let result=Math.random();
+ let message="";
+
+ if(result<0.08){
+  wickets++;
+  message="OUT! 😮";
+ }else if(result<0.30){
+  runs+=1;message="1 RUN!";
+ }else if(result<0.48){
+  runs+=2;message="2 RUNS!";
+ }else if(result<0.68){
+  runs+=4;message="FOUR! 🎉";
+ }else{
+  runs+=6;message="SIX! 🚀";
+ }
+
+ document.getElementById("message").textContent=message;
+ document.getElementById("ball").style.top="15%";
+ update();
+ finishBall();
+}
+
+function finishBall(){
+ if(wickets>=3 || balls>=18){
+  active=false;
+  document.getElementById("message").textContent=
+  "INNINGS OVER! Final Score: "+runs+"/"+wickets;
+  return;
+ }
+ setTimeout(()=>{
+  if(active)bowl();
+ },1000);
+}
+
+function restart(){
+ clearTimeout(timer);
+ runs=0;wickets=0;balls=0;
+ active=false;waiting=false;
+ update();
+ document.getElementById("ball").style.top="23%";
+ document.getElementById("message").textContent=
+ "Press START to play!";
+}
+update();
+</script>
+</body>
+</html>
